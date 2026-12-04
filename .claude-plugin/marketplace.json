@@ -1,9 +1,9 @@
 {
-  "name": "carlostiago11-plugins",
+  "name": "chrystianschmith-plugins",
   "description": "Plugins do Claude Code para monitoramento com Grafana e Zabbix",
   "owner": {
-    "name": "Carlos Tiago",
-    "url": "https://github.com/carlostiago11"
+    "name": "Chrystian Schmith",
+    "url": "https://github.com/chrystianschmith"
   },
   "plugins": [
     {

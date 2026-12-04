@@ -1,5 +1,7 @@
 # skill-rede-viva
 
+[![CI](https://github.com/chrystianschmith/Skill-rede-viva/actions/workflows/ci.yml/badge.svg)](https://github.com/chrystianschmith/Skill-rede-viva/actions/workflows/ci.yml)
+
 Skill do Claude Code que cria dashboards Grafana no estilo **REDE VIVA** (painel Business Text com SVG animado): dispositivos ligados a um concentrador central, veias verdes animadas (online), vermelhas (offline) e cinza (sem dados), KPIs e lista FORA DO AR com IP e contador `hh:mm:ss`. Os dados vêm do Zabbix.
 
 **A skill gera 4 tipos de dashboard**: rede em órbita (ping ICMP), Active Directory, mapa de impressoras com relatório de inativas e monitoramento de nobreaks. Veja [Como pedir cada dashboard](#como-pedir-cada-dashboard).
@@ -40,18 +42,18 @@ Painel único com KPIs ONLINE/ALERTA/OFFLINE, um nó por nobreak em volta do hex
 
 ### Como plugin (recomendado)
 ```bash
-claude plugin marketplace add carlostiago11/skill-rede-viva
-claude plugin install rede-viva@carlostiago11-plugins
+claude plugin marketplace add chrystianschmith/Skill-rede-viva
+claude plugin install rede-viva@chrystianschmith-plugins
 ```
 Equivalente dentro do Claude Code:
 ```
-/plugin marketplace add carlostiago11/skill-rede-viva
-/plugin install rede-viva@carlostiago11-plugins
+/plugin marketplace add chrystianschmith/Skill-rede-viva
+/plugin install rede-viva@chrystianschmith-plugins
 ```
 
 ### Instalação manual (só a skill)
 ```bash
-git clone https://github.com/carlostiago11/skill-rede-viva
+git clone https://github.com/chrystianschmith/Skill-rede-viva
 cp -r skill-rede-viva/plugins/rede-viva/skills/rede-viva-dashboard ~/.claude/skills/
 ```
 (ou `.claude/skills/` dentro de um projeto, para uso só nele). Reinicie o Claude Code.
@@ -63,10 +65,10 @@ Também dá para chamá-la direto: `/rede-viva:rede-viva-dashboard` (instalada c
 
 ## Atualizar
 ```bash
-claude plugin marketplace update carlostiago11-plugins
-claude plugin update rede-viva@carlostiago11-plugins
+claude plugin marketplace update chrystianschmith-plugins
+claude plugin update rede-viva@chrystianschmith-plugins
 ```
-Se preferir, desinstale e instale de novo: `claude plugin uninstall rede-viva@carlostiago11-plugins` e depois `claude plugin install rede-viva@carlostiago11-plugins`.
+Se preferir, desinstale e instale de novo: `claude plugin uninstall rede-viva@chrystianschmith-plugins` e depois `claude plugin install rede-viva@chrystianschmith-plugins`.
 
 ## Conectar no servidor Docker (Zabbix e Grafana)
 1. Descubra containers e portas: `docker ps --format '{{.Names}} {{.Ports}}' | grep -Ei 'zabbix|zbx|grafana'`. Exemplo: Zabbix `http://localhost:8090/api_jsonrpc.php`, Grafana `http://localhost:3000`.
@@ -105,7 +107,18 @@ Limite: o hash só prova que o arquivo é o que foi revisado e a análise estát
 
 Boas práticas embutidas nos scripts: tokens só por variável de ambiente; token enviado apenas a `https://` ou `http://localhost` (`PERMITIR_HTTP=1` libera outro HTTP); redirecionamentos recusados; importador em dry-run por padrão e `--apply` aborta se faltar template; republicar um dashboard existente exige `--base <último .js>` (ou `--force`). Relatório completo, com achados e correções: [`docs/SEGURANCA-SCRIPTS.md`](docs/SEGURANCA-SCRIPTS.md).
 
+## CI (GitHub Actions)
+Todo push e pull request roda `.github/workflows/ci.yml`:
+- `sha256sum -c SHA256SUMS` e `verificar_integridade.py` (hashes + análise estática dos scripts e templates);
+- compilação dos `.py` e checagem de sintaxe dos templates `.js` (como corpo de função, igual ao `afterRender`);
+- geração do preview de cada template com `build_preview.py`, publicado como artefato do job.
+
+Proteja a branch `main` exigindo o check `CI` antes do merge: assim o `SHA256SUMS` só muda junto com o código revisado.
+
 ## Limitações
 Testado só com DOM simulado em Node e HTML de preview, sem captura em navegador. Hosts novos podem levar até 1 h para aparecer (cache do datasource Zabbix).
 
 **Segurança:** não commite tokens, IPs reais nem CSVs de câmeras.
+
+## Créditos
+Fork de [carlostiago11/skill-rede-viva](https://github.com/carlostiago11/skill-rede-viva), criado por Carlos Tiago e distribuído sob a licença MIT. Esta versão adiciona CI de integridade e o fluxo de publicação por pipeline.

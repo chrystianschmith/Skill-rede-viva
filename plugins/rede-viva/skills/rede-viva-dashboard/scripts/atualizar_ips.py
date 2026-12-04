@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Atualiza o mapa nome -> IP dentro de orbita.js, lendo o Zabbix.
 
-Uso:  ZBX_URL=http://localhost:8090/api_jsonrpc.php ZBX_TOKEN=... python3 -I atualizar_ips.py [arquivo.js]
+Uso:  ZBX_URL=http://localhost:8090/api_jsonrpc.php ZBX_TOKEN=... [ZBX_GRUPO=cameras-servidor] python3 -I atualizar_ips.py [arquivo.js]
+O grupo de hosts vem de ZBX_GRUPO (padrão: cameras-servidor), útil em pipelines de CI.
 Depois de rodar, cole o .js atualizado no painel (ou peça para republicar o dashboard).
 
 Segurança: o token só é enviado a https:// ou http://localhost (outro http exige PERMITIR_HTTP=1);
@@ -10,7 +11,7 @@ e deixa um backup <arquivo>.bak.
 """
 import datetime, json, os, re, shutil, sys, tempfile, urllib.error, urllib.parse, urllib.request
 
-GRUPO = "cameras-servidor"
+GRUPO = os.environ.get("ZBX_GRUPO", "").strip() or "cameras-servidor"
 arq = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "orbita.js")
 url = os.environ.get("ZBX_URL", "http://localhost:8090/api_jsonrpc.php")
 tok = os.environ.get("ZBX_TOKEN", "")
